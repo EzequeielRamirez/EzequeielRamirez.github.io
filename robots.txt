@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://ezequeielramirez.github.io/sitemap.xml
