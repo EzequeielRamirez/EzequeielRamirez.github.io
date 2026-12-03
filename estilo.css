@@ -91,3 +91,7 @@ html{scroll-padding-top:150px}.hero{padding-top:190px}}
 .visual{width:100%;height:auto;display:block;border-radius:24px;border:1px solid #2f7bff55;box-shadow:0 30px 90px #0046ff55}
 .card .thumb{display:block;width:calc(100% + 64px);margin:-32px -32px 22px;aspect-ratio:16/10;object-fit:cover;border-radius:23px 23px 0 0}
 @media(max-width:860px){.hero.split .w{grid-template-columns:1fr;gap:24px;text-align:center}.hero.split .sub{margin-left:auto}.hero.split .visual{order:-1}}
+
+.why{list-style:none;margin:0 0 14px;counter-reset:r}.why li{counter-increment:r;border:1px solid #2f7bff40;border-radius:16px;padding:16px;margin-bottom:10px;background:#070b18}.why b,.why span,.why em{display:block}.why b{font-weight:600}.why b::before{content:counter(r) ". ";color:#6fa8ff}.why span{color:var(--mut);font-size:15px;margin:6px 0}.why em{font-style:normal;color:#9cc0ff;font-size:14px}
+.landing main section.s{text-align:center}.landing main h2{margin-left:auto;margin-right:auto}.landing .lead{margin:auto}.landing .chat{margin:auto;text-align:left}.landing .rows>div{grid-template-columns:1fr;justify-items:center;gap:6px}.landing details{max-width:760px;margin:auto}.end .funnel{margin:auto}
+@media(max-width:860px){.hero.split h1{margin:0 auto}.hero.split .eye{text-align:center}}
