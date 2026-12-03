@@ -59,8 +59,8 @@ const Q=[
 {k:'Web o Instagram',q:()=>'¿Dónde te podemos ver? (web o Instagram; si no tenés, poné "no tengo")',t:1},
 {k:'Servicio',q:()=>'¿Qué te gustaría activar primero?',o:()=>Object.values(SERV).map(v=>v[3]+' '+v[0]),skip:()=>pre},
 {k:'Problema',q:()=>DX[kind()][1],o:()=>DX[kind()][2].map(x=>x[0])},
-{k:'Inversión en el servicio',q:()=>'¿En qué rango te sentís cómodo para el servicio? (en planes, por mes)',o:()=>INV.map(x=>x[0])},
-{k:'Anuncios por mes',q:()=>'¿Y para anuncios, por mes?',o:()=>ADS.map(x=>x[0])},
+{k:'Inversión en el servicio',q:()=>['redes','publicidad','video','seo'].includes(kind())?`¿En qué rango te sentís cómodo invirtiendo por mes en ${SERV[kind()][0]}?`:`¿En qué rango te sentís cómodo invirtiendo en este proyecto: ${SERV[kind()][0]}?`,o:()=>INV.map(x=>x[0])},
+{k:'Anuncios por mes',skip:()=>kind()!=='publicidad',q:()=>'¿Y cuánto podés destinar a los anuncios, por mes?',o:()=>ADS.map(x=>x[0])},
 {k:'Cuándo empezar',q:()=>'📅 ¿Cuándo te gustaría empezar?',o:()=>['🔥 Ahora','👍 Dentro de 30 días','👀 Solo estoy averiguando']},
 {k:'Decisión',q:()=>'Última: ¿quién decide?',o:()=>['Yo','Yo con un socio','Otra persona']}];
 const CHEER=['','¡Arrancamos! 🚀','Excelente elección 👌','Ya te vamos conociendo 😎','Buenísimo 🙌','Vas por la mitad 💪','Dato clave detectado 🔍','Ya casi 🎯','Quedan dos 🔥','¡Última pregunta! 🏁'];
@@ -71,11 +71,11 @@ if(i<0){w.classList.add('intro');w.append(el('p',{className:'tag',textContent:'�
 const pct=Math.round(Math.min(i,Q.length)/Q.length*100),bar=el('i');bar.style.width=pct+'%';
 w.append(el('div',{className:'meta'},el('span',{textContent:i<Q.length?CHEER[i]||'Paso 1':'¡Completado! 🎉'}),el('b',{textContent:pct+'%'})),el('div',{className:'prog'},bar));
 if(i>=Q.length)return end(w);const q=Q[i];w.append(el('p',{className:'q',textContent:q.q()}));
-if(q.o){const g=el('div',{className:'opts '+(q.c||'')});q.o().forEach(o=>g.append(el('button',{type:'button',className:'opt'+(a[q.k]===o?' sel':''),textContent:o,onclick:e=>{if(q.k==='Servicio'&&a[q.k]!==o)delete a.Problema;a[q.k]=o;g.style.pointerEvents='none';e.target.classList.add('sel');setTimeout(()=>step(1),260)}})));w.append(g)}
+if(q.o){const g=el('div',{className:'opts '+(q.c||'')});q.o().forEach(o=>g.append(el('button',{type:'button',className:'opt'+(a[q.k]===o?' sel':''),textContent:o,onclick:e=>{if(q.k==='Servicio'&&a[q.k]!==o){delete a.Problema;delete a['Anuncios por mes']}a[q.k]=o;g.style.pointerEvents='none';e.target.classList.add('sel');setTimeout(()=>step(1),260)}})));w.append(g)}
 else{const n=el('input',{value:a[q.k]||''}),er=el('p',{className:'err'}),f=el('form',{noValidate:true},n,er,el('button',{className:'btn',textContent:'Continuar →'}));n.setAttribute('aria-label',q.q());f.onsubmit=e=>{e.preventDefault();if(!n.value.trim()){er.textContent='Completá este dato para seguir 🙂';return}a[q.k]=n.value.trim();step(1)};w.append(f)}
 w.append(el('button',{type:'button',className:'back',textContent:'← Volver',onclick:()=>step(-1)}))}
 function end(w){const sv=pre||Object.values(SERV).find(v=>a.Servicio.endsWith(v[0]));a.Servicio=sv[3]+' '+sv[0];
-const inv=INV.find(x=>x[0]===a['Inversión en el servicio'])[1],ads=ADS.find(x=>x[0]===a['Anuncios por mes'])[1],no=[];
+const inv=INV.find(x=>x[0]===a['Inversión en el servicio'])[1],ads=sv[2]?ADS.find(x=>x[0]===a['Anuncios por mes'])[1]:0,no=[];
 if(inv<sv[1])no.push(`${sv[0]} arranca en USD ${sv[1]}.`);if(ads<sv[2])no.push(`Las campañas necesitan al menos USD ${sv[2]} por mes en anuncios.`);if(a['Cuándo empezar'].includes('averiguando'))no.push('Tomamos proyectos que empiecen en los próximos 30 días.');
 const d=DX[kind()],hit=d[2].find(x=>x[0]===a.Problema),r=RUB.indexOf(rub()),[sabe,prueba]=NICHO[r];
 const razones=[[hit[1],hit[2],hit[3]],
@@ -85,7 +85,7 @@ const ul=el('ol',{className:'why'});razones.forEach(x=>ul.append(el('li',{},el('
 w.append(el('p',{className:'q',textContent:`${a.Nombre}, esto puede estar frenando a ${a.Negocio}:`}),ul,el('p',{className:'count',textContent:`Es una orientación para ${rub()[0].replace(/^\S+ /,'').toLowerCase()} según tus respuestas; lo confirmamos revisando tu caso.`}));
 if(no.length){w.append(el('p',{className:'q',textContent:'Por ahora no podemos tomar tu proyecto'}));no.forEach(t=>w.append(el('p',{className:'count',textContent:'• '+t})));w.append(el('p',{className:'count',textContent:'Guardá este diagnóstico y volvé cuando estés listo. 💙'}))}
 else{w.append(el('p',{className:'count',textContent:`${sv[0]} arranca en USD ${sv[1]}. Lo confirmamos en la primera charla.`}));
-const msg='Hola Elevate, hice el diagnóstico y quiero empezar.\n'+Q.map(q=>q.k+': '+a[q.k]).join('\n');
+const msg='Hola Elevate, hice el diagnóstico y quiero empezar.\n'+Q.filter(q=>a[q.k]).map(q=>q.k+': '+a[q.k]).join('\n');
 w.append(el('p',{className:'ok',textContent:'✅ Tu proyecto cumple los requisitos para avanzar'}),el('a',{className:'btn big',textContent:'Enviar mi diagnóstico por WhatsApp →',href:'https://wa.me/'+WHATSAPP+'?text='+encodeURIComponent(msg),target:'_blank',rel:'noopener'}));confetti()}
 w.append(el('button',{type:'button',className:'back',textContent:'Empezar de nuevo',onclick:()=>{i=-1;a={};draw()}}))}
 function confetti(){if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;for(let n=0;n<40;n++){const c=el('i',{className:'conf'});c.style.cssText=`left:${Math.random()*100}%;background:hsl(${200+Math.random()*60},100%,${55+Math.random()*30}%);animation-delay:${Math.random()*.5}s`;box.append(c);setTimeout(()=>c.remove(),2600)}}
